@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Room Booking System v3</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; line-height: 1.5; }
+    header { background: #1e3a5f; color: #ffffff; padding: 28px 20px; text-align: center; }
+    header h1 { font-size: 26px; margin-bottom: 6px; }
+    header p { color: #cbd5e1; font-size: 14px; }
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 20px; margin-bottom: 20px; }
+    h2 { color: #1e3a5f; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 14px; font-size: 18px; }
+    .rooms-grid { display: table; width: 100%; border-spacing: 12px 0; margin-left: -12px; width: calc(100% + 24px); margin-bottom: 18px; }
+    .room-card { display: table-cell; width: 33.33%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; vertical-align: top; }
+    .room-card h3 { color: #1e3a5f; margin-bottom: 4px; font-size: 16px; }
+    .price { font-size: 17px; font-weight: bold; color: #0284c7; margin-top: 6px; }
+    .row { display: table; width: 100%; border-spacing: 12px 0; margin-left: -12px; width: calc(100% + 24px); margin-bottom: 10px; }
+    .col { display: table-cell; width: 50%; vertical-align: top; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #334155; }
+    input, select { width: 100%; padding: 9px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 14px; }
+    .summary { background: #e0f2fe; border: 1px solid #7dd3fc; padding: 10px 14px; border-radius: 4px; margin: 12px 0; font-size: 14px; }
+    button { background: #1e3a5f; color: #ffffff; border: none; padding: 10px 16px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; margin-right: 6px; }
+    button:hover { background: #0284c7; }
+    .btn-sec { background: #0f766e; }
+    .btn-sec:hover { background: #115e59; }
+    .btn-del { background: #dc2626; padding: 5px 10px; font-size: 12px; }
+    .btn-del:hover { background: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    th { background: #1e3a5f; color: #ffffff; }
+    footer { text-align: center; padding: 16px; color: #64748b; font-size: 13px; }
+    @media (max-width: 720px) {
+      .rooms-grid, .row { display: block; margin-left: 0; width: 100%; }
+      .room-card, .col { display: block; width: 100%; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hotel Room Booking System (v3)</h1>
+    <p>Online Room Reservation, Billing &amp; JSON Record Export | Mahesh Borude</p>
+  </header>
+  <div class="container">
+    <div class="card">
+      <h2>Available Rooms</h2>
+      <div class="rooms-grid">
+        <div class="room-card"><h3>Single Room</h3><p>Solo traveller, Wi-Fi, AC, breakfast.</p><div class="price">&#8377;1,000 / night</div></div>
+        <div class="room-card"><h3>Double Room</h3><p>Two guests, queen bed, TV, AC.</p><div class="price">&#8377;1,800 / night</div></div>
+        <div class="room-card"><h3>Deluxe Suite</h3><p>Living area, king bed, balcony.</p><div class="price">&#8377;2,500 / night</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Book a Room</h2>
+      <form id="bookingForm">
+        <div class="row">
+          <div class="col"><label for="custName">Customer Name</label><input type="text" id="custName" placeholder="Enter full name" required></div>
+          <div class="col"><label for="custPhone">Mobile Number</label><input type="tel" id="custPhone" placeholder="10-digit number" required></div>
+        </div>
+        <div class="row">
+          <div class="col"><label for="checkin">Check-in Date</label><input type="date" id="checkin" required></div>
+          <div class="col"><label for="checkout">Check-out Date</label><input type="date" id="checkout" required></div>
+        </div>
+        <div class="row">
+          <div class="col"><label for="roomType">Room Type</label><select id="roomType"><option value="Single Room|1000">Single Room (&#8377;1,000/night)</option><option value="Double Room|1800">Double Room (&#8377;1,800/night)</option><option value="Deluxe Suite|2500">Deluxe Suite (&#8377;2,500/night)</option></select></div>
+          <div class="col"><label for="guests">Guests</label><input type="number" id="guests" min="1" max="6" value="1" required></div>
+        </div>
+        <div class="summary" id="pricePreview">Select dates and room type to calculate estimated bill.</div>
+        <button type="submit">Confirm Booking</button>
+        <button type="button" class="btn-sec" onclick="exportJSON()">Export Saved JSON</button>
+        <button type="button" class="btn-del" onclick="clearAll()">Clear All</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Confirmed Bookings (<span id="bookingCount">0</span>)</h2>
+      <table>
+        <thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total (&#8377;)</th><th>Action</th></tr></thead>
+        <tbody id="bookingBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <footer>&copy; 2026 Hotel Room Booking System v3 &mdash; Mahesh Radhakrishna Borude</footer>
+  <script>
+    const form = document.getElementById('bookingForm');
+    const checkinEl = document.getElementById('checkin');
+    const checkoutEl = document.getElementById('checkout');
+    const roomTypeEl = document.getElementById('roomType');
+    const previewEl = document.getElementById('pricePreview');
+    const bodyEl = document.getElementById('bookingBody');
+    const countEl = document.getElementById('bookingCount');
+    let bookings = JSON.parse(localStorage.getItem('hotel_bookings_v3') || '[]');
+    function calcNights() {
+      if (!checkinEl.value || !checkoutEl.value) return 0;
+      const diff = (new Date(checkoutEl.value) - new Date(checkinEl.value)) / (1000 * 60 * 60 * 24);
+      return diff > 0 ? diff : 0;
+    }
+    function updatePreview() {
+      const nights = calcNights();
+      const [room, rate] = roomTypeEl.value.split('|');
+      if (nights > 0) {
+        const total = nights * parseInt(rate, 10);
+        previewEl.innerHTML = '<strong>Estimated Bill:</strong> ' + room + ' for <strong>' + nights + ' night(s)</strong> = <strong>&#8377;' + total.toLocaleString('en-IN') + '</strong>';
+      } else {
+        previewEl.textContent = 'Select valid check-in and check-out dates.';
+      }
+    }
+    function saveAndRender() {
+      localStorage.setItem('hotel_bookings_v3', JSON.stringify(bookings));
+      countEl.textContent = bookings.length;
+      bodyEl.innerHTML = '';
+      if (bookings.length === 0) {
+        bodyEl.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">No bookings saved yet.</td></tr>';
+        return;
+      }
+      bookings.forEach((b, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + b.name + '<br><small style="color:#64748b;">' + b.phone + '</small></td><td>' + b.room + ' (' + b.guests + ')</td><td>' + b.checkin + '</td><td>' + b.checkout + '</td><td>' + b.nights + '</td><td><strong>&#8377;' + b.total.toLocaleString('en-IN') + '</strong></td><td><button type="button" class="btn-del" onclick="removeBooking(' + i + ')">Cancel</button></td>';
+        bodyEl.appendChild(tr);
+      });
+    }
+    window.removeBooking = function(i) { bookings.splice(i, 1); saveAndRender(); };
+    window.clearAll = function() { if (confirm('Clear all saved bookings?')) { bookings = []; saveAndRender(); } };
+    window.exportJSON = function() {
+      const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'hotel_bookings_backup.json'; a.click(); URL.revokeObjectURL(url);
+    };
+    checkinEl.addEventListener('change', updatePreview);
+    checkoutEl.addEventListener('change', updatePreview);
+    roomTypeEl.addEventListener('change', updatePreview);
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nights = calcNights();
+      if (nights <= 0) { alert('Check-out date must be after check-in date.'); return; }
+      const [room, rate] = roomTypeEl.value.split('|');
+      bookings.push({ name: document.getElementById('custName').value.trim(), phone: document.getElementById('custPhone').value.trim(), room, guests: document.getElementById('guests').value, checkin: checkinEl.value, checkout: checkoutEl.value, nights, total: nights * parseInt(rate, 10) });
+      form.reset(); previewEl.textContent = 'Booking saved! You can export JSON backup anytime.'; saveAndRender();
+    });
+    saveAndRender();
+  </script>
+</body>
+</html>
